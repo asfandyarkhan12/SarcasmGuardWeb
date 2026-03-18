@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1020" />
+    <title>SarcasmGuard Web</title>
+    <style>
+      :root {
+        --bg0: #070a14;
+        --bg1: #0b1020;
+        --card: rgba(255, 255, 255, 0.06);
+        --card2: rgba(255, 255, 255, 0.08);
+        --stroke: rgba(255, 255, 255, 0.10);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.70);
+        --faint: rgba(255, 255, 255, 0.55);
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+        --shadow2: 0 10px 30px rgba(0, 0, 0, 0.45);
+        --r: 16px;
+        --r2: 12px;
+        --good: #2ee59d;
+        --warn: #ffd66e;
+        --bad: #ff5f7e;
+        --accent: #8b5cf6;
+        --accent2: #22d3ee;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
+          "Apple Color Emoji", "Segoe UI Emoji";
+        color: var(--text);
+        background: radial-gradient(1200px 700px at 15% -10%, rgba(139, 92, 246, 0.35), transparent 55%),
+          radial-gradient(900px 650px at 95% 0%, rgba(34, 211, 238, 0.25), transparent 50%),
+          radial-gradient(1000px 800px at 45% 110%, rgba(255, 95, 126, 0.18), transparent 55%),
+          linear-gradient(180deg, var(--bg0), var(--bg1));
+        overflow-x: hidden;
+      }
+
+      .noise {
+        pointer-events: none;
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
+        opacity: 0.06;
+        mix-blend-mode: overlay;
+      }
+
+      .wrap {
+        min-height: 100%;
+        display: grid;
+        place-items: center;
+        padding: 40px 18px;
+      }
+
+      .shell {
+        width: min(980px, 100%);
+        position: relative;
+      }
+
+      .header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .brand {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .logo {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(139, 92, 246, 1), rgba(34, 211, 238, 0.95));
+        box-shadow: 0 16px 40px rgba(139, 92, 246, 0.25), 0 10px 22px rgba(34, 211, 238, 0.18);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .logo::after {
+        content: "";
+        position: absolute;
+        inset: -30%;
+        background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.65), transparent 60%);
+        transform: rotate(25deg);
+        opacity: 0.35;
+      }
+
+      .title h1 {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+
+      .title p {
+        margin: 4px 0 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .pillrow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .pill {
+        font-size: 12px;
+        color: var(--muted);
+        padding: 8px 10px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 999px;
+        backdrop-filter: blur(10px);
+      }
+
+      .card {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.04));
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        border-radius: var(--r);
+        box-shadow: var(--shadow);
+        padding: 18px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        background: radial-gradient(650px 220px at 10% 0%, rgba(139, 92, 246, 0.20), transparent 60%),
+          radial-gradient(600px 240px at 95% 10%, rgba(34, 211, 238, 0.16), transparent 60%),
+          radial-gradient(600px 260px at 45% 120%, rgba(255, 95, 126, 0.12), transparent 60%);
+        pointer-events: none;
+        opacity: 0.85;
+      }
+
+      .card > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .grid {
+        display: grid;
+        gap: 14px;
+      }
+
+      .textarea {
+        width: 100%;
+        resize: vertical;
+        min-height: 150px;
+        max-height: 320px;
+        padding: 14px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(0, 0, 0, 0.25);
+        color: var(--text);
+        outline: none;
+        box-shadow: 0 0 0 0 rgba(139, 92, 246, 0);
+        transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+        line-height: 1.45;
+        font-size: 14px;
+      }
+
+      .textarea::placeholder {
+        color: rgba(255, 255, 255, 0.45);
+      }
+
+      .textarea:focus {
+        border-color: rgba(139, 92, 246, 0.45);
+        box-shadow: 0 0 0 6px rgba(139, 92, 246, 0.14);
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .leftControls,
+      .rightControls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .btn {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.07);
+        color: var(--text);
+        padding: 10px 12px;
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1;
+        cursor: pointer;
+        transition: transform 140ms ease, background 140ms ease, border-color 140ms ease,
+          box-shadow 140ms ease, opacity 140ms ease;
+        user-select: none;
+      }
+
+      .btn:hover {
+        background: rgba(255, 255, 255, 0.10);
+        transform: translateY(-1px);
+      }
+
+      .btn:active {
+        transform: translateY(0px) scale(0.99);
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btnPrimary {
+        border-color: rgba(139, 92, 246, 0.50);
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.95), rgba(34, 211, 238, 0.75));
+        box-shadow: 0 16px 40px rgba(139, 92, 246, 0.18), 0 10px 24px rgba(34, 211, 238, 0.12);
+      }
+
+      .btnPrimary:hover {
+        box-shadow: 0 18px 46px rgba(139, 92, 246, 0.22), 0 10px 26px rgba(34, 211, 238, 0.16);
+      }
+
+      .btnGhost {
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .kbd {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 12px;
+      }
+
+      .kbd span {
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(0, 0, 0, 0.25);
+        padding: 3px 7px;
+        border-radius: 8px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.75);
+      }
+
+      .hint {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .error {
+        display: none;
+        margin-top: 6px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 95, 126, 0.35);
+        background: rgba(255, 95, 126, 0.12);
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 13px;
+      }
+
+      .error.show {
+        display: block;
+        animation: pop 180ms ease-out;
+      }
+
+      @keyframes pop {
+        from {
+          transform: translateY(-3px);
+          opacity: 0.4;
+        }
+        to {
+          transform: translateY(0px);
+          opacity: 1;
+        }
+      }
+
+      .results {
+        display: grid;
+        gap: 12px;
+        margin-top: 6px;
+      }
+
+      .resultCard {
+        border-radius: var(--r);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        background: rgba(0, 0, 0, 0.22);
+        padding: 14px;
+        box-shadow: var(--shadow2);
+        transform: translateY(6px);
+        opacity: 0;
+        transition: transform 220ms ease, opacity 220ms ease;
+        display: none;
+      }
+
+      .resultCard.show {
+        display: block;
+        opacity: 1;
+        transform: translateY(0px);
+      }
+
+      .topRow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 999px;
+        padding: 8px 10px;
+        font-size: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.35);
+        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08);
+      }
+
+      .badge.good .dot {
+        background: var(--good);
+        box-shadow: 0 0 0 4px rgba(46, 229, 157, 0.16);
+      }
+
+      .badge.warn .dot {
+        background: var(--warn);
+        box-shadow: 0 0 0 4px rgba(255, 214, 110, 0.16);
+      }
+
+      .badge.bad .dot {
+        background: var(--bad);
+        box-shadow: 0 0 0 4px rgba(255, 95, 126, 0.16);
+      }
+
+      .badgeText strong {
+        display: block;
+        font-size: 13px;
+        letter-spacing: -0.01em;
+      }
+
+      .badgeText span {
+        display: block;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.70);
+        margin-top: 1px;
+      }
+
+      .confidenceWrap {
+        min-width: 220px;
+        flex: 1;
+        display: grid;
+        gap: 6px;
+        justify-items: end;
+      }
+
+      .confidenceLabel {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.70);
+      }
+
+      .bar {
+        width: min(360px, 100%);
+        height: 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.06);
+        overflow: hidden;
+      }
+
+      .bar > div {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, rgba(46, 229, 157, 0.95), rgba(255, 214, 110, 0.95), rgba(255, 95, 126, 0.95));
+        transition: width 450ms cubic-bezier(0.2, 0.9, 0.2, 1);
+      }
+
+      .section {
+        display: grid;
+        gap: 8px;
+      }
+
+      .section h3 {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.72);
+      }
+
+      .section p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.86);
+        line-height: 1.45;
+        font-size: 14px;
+      }
+
+      .highlightBox {
+        padding: 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        background: rgba(255, 255, 255, 0.04);
+        font-size: 14px;
+        line-height: 1.55;
+        color: rgba(255, 255, 255, 0.88);
+        word-break: break-word;
+      }
+
+      mark.trigger {
+        padding: 2px 6px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 214, 110, 0.18);
+        color: rgba(255, 255, 255, 0.95);
+      }
+
+      mark.trigger.emoji {
+        background: rgba(34, 211, 238, 0.16);
+      }
+
+      mark.trigger.negative {
+        background: rgba(255, 95, 126, 0.15);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 2px;
+      }
+
+      .chip {
+        font-size: 12px;
+        padding: 6px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.78);
+      }
+
+      .footerRow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+      }
+
+      .tiny {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.60);
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%) translateY(10px);
+        opacity: 0;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(0, 0, 0, 0.60);
+        backdrop-filter: blur(10px);
+        color: rgba(255, 255, 255, 0.86);
+        font-size: 13px;
+        pointer-events: none;
+        transition: opacity 220ms ease, transform 220ms ease;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0px);
+      }
+
+      .loaderWrap {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        color: rgba(255, 255, 255, 0.70);
+        font-size: 13px;
+      }
+
+      .loaderWrap.show {
+        display: inline-flex;
+      }
+
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.18);
+        border-top-color: rgba(255, 255, 255, 0.75);
+        animation: spin 800ms linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (max-width: 720px) {
+        .confidenceWrap {
+          justify-items: start;
+        }
+        .topRow {
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="wrap">
+      <main class="shell" aria-label="SarcasmGuard Web">
+        <div class="header">
+          <div class="brand">
+            <div class="logo" aria-hidden="true"></div>
+            <div class="title">
+              <h1>SarcasmGuard Web</h1>
+              <p>Local-only sarcasm detection with transparent triggers.</p>
+            </div>
+          </div>
+          <div class="pillrow" aria-label="Product hints">
+            <div class="pill">No backend</div>
+            <div class="pill">Runs in browser</div>
+            <div class="pill">Rule-based</div>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="grid">
+            <div>
+              <textarea
+                id="messageInput"
+                class="textarea"
+                placeholder="Paste your message here…"
+                aria-label="Message input"
+                spellcheck="true"
+              ></textarea>
+              <div id="errorBox" class="error" role="alert"></div>
+            </div>
+
+            <div class="controls">
+              <div class="leftControls">
+                <button id="analyzeBtn" class="btn btnPrimary" type="button">Analyze</button>
+                <div id="loader" class="loaderWrap" aria-live="polite" aria-busy="false">
+                  <div class="spinner" aria-hidden="true"></div>
+                  <span>Analyzing…</span>
+                </div>
+                <div class="kbd" aria-hidden="true">
+                  <span>Ctrl</span><span>Enter</span>
+                </div>
+              </div>
+              <div class="rightControls">
+                <button id="samplesBtn" class="btn btnGhost" type="button">20 samples</button>
+                <button id="copyBtn" class="btn btnGhost" type="button" disabled>Copy result</button>
+                <button id="resetBtn" class="btn btnGhost" type="button">Reset</button>
+              </div>
+            </div>
+
+            <div class="hint">
+              Tip: sarcasm often shows up as <strong>exaggerated positivity</strong> in a negative situation, or via
+              <strong>ironic emojis</strong>.
+            </div>
+
+            <div class="results">
+              <article id="resultCard" class="resultCard" aria-label="Analysis result">
+                <div class="topRow">
+                  <div id="verdictBadge" class="badge">
+                    <div class="dot" aria-hidden="true"></div>
+                    <div class="badgeText">
+                      <strong id="verdictText">Neutral</strong>
+                      <span id="verdictSub">No strong sarcasm indicators</span>
+                    </div>
+                  </div>
+
+                  <div class="confidenceWrap">
+                    <div class="confidenceLabel">
+                      Confidence: <strong id="confidenceText">0%</strong>
+                    </div>
+                    <div class="bar" role="img" aria-label="Confidence bar">
+                      <div id="confidenceBar"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="section">
+                  <h3>Explanation</h3>
+                  <p id="explanationText"></p>
+                </div>
+
+                <div class="section">
+                  <h3>Highlighted triggers</h3>
+                  <div id="highlightedMessage" class="highlightBox" aria-label="Highlighted message"></div>
+                  <div id="triggerChips" class="chips" aria-label="Detected triggers"></div>
+                </div>
+
+                <div class="section">
+                  <h3>Neutral rephrase (basic)</h3>
+                  <div id="neutralRewrite" class="highlightBox" aria-label="Neutral rephrase"></div>
+                </div>
+
+                <div class="footerRow">
+                  <div id="metaText" class="tiny"></div>
+                  <div class="tiny">All processing stays on your device.</div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const $ = (id) => document.getElementById(id);
+
+        const els = {
+          input: $("messageInput"),
+          analyze: $("analyzeBtn"),
+          samples: $("samplesBtn"),
+          copy: $("copyBtn"),
+          reset: $("resetBtn"),
+          error: $("errorBox"),
+          loader: $("loader"),
+          resultCard: $("resultCard"),
+          verdictBadge: $("verdictBadge"),
+          verdictText: $("verdictText"),
+          verdictSub: $("verdictSub"),
+          explanation: $("explanationText"),
+          highlighted: $("highlightedMessage"),
+          chips: $("triggerChips"),
+          neutral: $("neutralRewrite"),
+          confidenceText: $("confidenceText"),
+          confidenceBar: $("confidenceBar"),
+          meta: $("metaText"),
+          toast: $("toast"),
+        };
+
+        const sarcasticKeywords = [
+          "great",
+          "fantastic",
+          "sure",
+          "amazing",
+          "awesome",
+          "perfect",
+          "love that",
+          "nice",
+          "brilliant",
+          "wonderful",
+          "totally",
+          "absolutely",
+          "of course",
+          "yeah right",
+          "cool",
+        ];
+
+        const negativeContextWords = [
+          "late",
+          "broken",
+          "issue",
+          "problem",
+          "annoying",
+          "worst",
+          "terrible",
+          "awful",
+          "hate",
+          "stuck",
+          "failed",
+          "fail",
+          "again",
+          "missing",
+          "lost",
+          "refund",
+          "bug",
+          "down",
+          "crash",
+          "crashed",
+          "sorry",
+          "useless",
+          "ridiculous",
+          "nonsense",
+          "unbelievable",
+        ];
+
+        const ironyEmojis = ["😏", "😂", "🙄", "😒", "🤡", "😅", "🤷", "🤷‍♂️", "🤷‍♀️", "🥲"];
+
+        const samples = [
+          "Great, the app crashed again. Amazing.",
+          "Sure, I’d LOVE to stay late… 🙄",
+          "Fantastic. Another meeting that could’ve been an email.",
+          "Yeah right, that’s totally what I meant.",
+          "Awesome, my package is late. Perfect timing.",
+          "Oh great 😂 now it won’t even turn on.",
+          "Of course it works… when nobody’s watching.",
+          "Brilliant idea—let’s break production on Friday.",
+          "Nice. The “fix” made it worse.",
+          "Wonderful, the internet is down again.",
+          "Sure thing 😏 I’ll just do it all myself.",
+          "Amazing service: waited 45 minutes and got disconnected.",
+          "Totally my fault the server failed…",
+          "Perfect. Another error message with no details.",
+          "Great job—now we have two bugs instead of one.",
+          "Love that for us 🥲",
+          "Cool, the document is missing again.",
+          "Absolutely, let’s ignore the obvious problem.",
+          "Awesome 😂 the printer is “out of ink” again.",
+          "Sure, because that makes complete sense 🤡",
+        ];
+
+        function escapeHtml(s) {
+          return s
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+        }
+
+        function normalizeSpaces(s) {
+          return s.replace(/\s+/g, " ").trim();
+        }
+
+        function unique(arr) {
+          return Array.from(new Set(arr));
+        }
+
+        function countExclamationRuns(text) {
+          const matches = text.match(/!{2,}/g);
+          if (!matches) return 0;
+          return matches.reduce((acc, m) => acc + Math.min(3, m.length - 1), 0);
+        }
+
+        function countAllCapsWords(text) {
+          const matches = text.match(/\b[A-Z]{3,}\b/g);
+          return matches ? matches.length : 0;
+        }
+
+        function findKeywordMatches(originalText) {
+          const lower = originalText.toLowerCase();
+          const hits = [];
+
+          for (const kw of sarcasticKeywords) {
+            const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const pattern = new RegExp(`\\b${escaped}\\b`, "gi");
+            let m;
+            while ((m = pattern.exec(originalText)) !== null) {
+              hits.push({
+                kind: "keyword",
+                text: m[0],
+                start: m.index,
+                end: m.index + m[0].length,
+                canonical: kw,
+              });
+              if (m.index === pattern.lastIndex) pattern.lastIndex++;
+            }
+
+            // Phrases like "love that" and "of course" may not align with word boundaries at edges
+            if (kw.includes(" ")) {
+              const idx = lower.indexOf(kw);
+              if (idx !== -1) {
+                // Add only if regex didn't already capture it
+                const already = hits.some((h) => h.start === idx && h.end === idx + kw.length);
+                if (!already) {
+                  hits.push({
+                    kind: "keyword",
+                    text: originalText.slice(idx, idx + kw.length),
+                    start: idx,
+                    end: idx + kw.length,
+                    canonical: kw,
+                  });
+                }
+              }
+            }
+          }
+
+          return hits.sort((a, b) => a.start - b.start || b.end - a.end);
+        }
+
+        function findNegativeMatches(originalText) {
+          const hits = [];
+          for (const w of negativeContextWords) {
+            const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const pattern = new RegExp(`\\b${escaped}\\b`, "gi");
+            let m;
+            while ((m = pattern.exec(originalText)) !== null) {
+              hits.push({ kind: "negative", text: m[0], start: m.index, end: m.index + m[0].length });
+              if (m.index === pattern.lastIndex) pattern.lastIndex++;
+            }
+          }
+          return hits.sort((a, b) => a.start - b.start || b.end - a.end);
+        }
+
+        function findEmojiMatches(originalText) {
+          const hits = [];
+          for (const e of ironyEmojis) {
+            let idx = 0;
+            while (idx < originalText.length) {
+              const found = originalText.indexOf(e, idx);
+              if (found === -1) break;
+              hits.push({ kind: "emoji", text: e, start: found, end: found + e.length });
+              idx = found + e.length;
+            }
+          }
+          return hits.sort((a, b) => a.start - b.start || b.end - a.end);
+        }
+
+        function mergeSpans(spans) {
+          if (spans.length === 0) return [];
+          const sorted = [...spans].sort((a, b) => a.start - b.start || b.end - a.end);
+          const out = [];
+          for (const s of sorted) {
+            const last = out[out.length - 1];
+            if (!last || s.start >= last.end) {
+              out.push({ ...s });
+              continue;
+            }
+            // overlapping: prefer the longer span, but keep strongest kind for classing
+            if (s.end > last.end) {
+              last.end = s.end;
+              last.text = last.text; // will re-slice later
+            }
+            // track combined kinds
+            last.kinds = unique([...(last.kinds || [last.kind]), s.kind]);
+            last.kind = last.kind || s.kind;
+          }
+          return out;
+        }
+
+        function renderHighlighted(originalText, spans) {
+          const merged = mergeSpans(spans).map((s) => ({
+            ...s,
+            text: originalText.slice(s.start, s.end),
+          }));
+          const parts = [];
+          let cursor = 0;
+          for (const s of merged) {
+            if (cursor < s.start) {
+              parts.push(escapeHtml(originalText.slice(cursor, s.start)));
+            }
+            const kinds = s.kinds || [s.kind];
+            const className = ["trigger", ...kinds].join(" ");
+            parts.push(`<mark class="${className}">${escapeHtml(s.text)}</mark>`);
+            cursor = s.end;
+          }
+          if (cursor < originalText.length) {
+            parts.push(escapeHtml(originalText.slice(cursor)));
+          }
+          return parts.join("");
+        }
+
+        function pickRandomSample() {
+          return samples[Math.floor(Math.random() * samples.length)];
+        }
+
+        function neutralRewrite(text, matchedKeywords) {
+          const replacements = new Map([
+            ["great", "okay"],
+            ["fantastic", "good"],
+            ["amazing", "good"],
+            ["awesome", "good"],
+            ["perfect", "acceptable"],
+            ["brilliant", "good"],
+            ["wonderful", "good"],
+            ["sure", "okay"],
+            ["totally", ""],
+            ["absolutely", ""],
+            ["of course", ""],
+            ["yeah right", ""],
+            ["cool", "okay"],
+            ["nice", "okay"],
+            ["love that", "I understand"],
+          ]);
+
+          let out = text;
+          const sorted = [...new Set(matchedKeywords.map((k) => k.canonical))].sort((a, b) => b.length - a.length);
+          for (const key of sorted) {
+            const repl = replacements.has(key) ? replacements.get(key) : null;
+            if (repl === null) continue;
+            const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const pattern = new RegExp(`\\b${escaped}\\b`, "gi");
+            out = out.replace(pattern, (m) => {
+              const firstUpper = m[0] === m[0].toUpperCase();
+              const r = repl || "";
+              if (!r) return "";
+              return firstUpper ? r[0].toUpperCase() + r.slice(1) : r;
+            });
+          }
+          out = out.replace(/\s{2,}/g, " ").replace(/\s+([,.!?])/g, "$1").trim();
+          out = out.replace(/[🙄😏😂😒🤡😅🥲]/g, "").replace(/\s{2,}/g, " ").trim();
+          if (!out) return "Neutral rewrite not available for this message.";
+          if (!/[.!?]$/.test(out)) out += ".";
+          return out;
+        }
+
+        function analyze(text) {
+          const original = text;
+          const trimmed = text.trim();
+          const normalized = normalizeSpaces(trimmed);
+
+          const kwHits = findKeywordMatches(original);
+          const negHits = findNegativeMatches(original);
+          const emojiHits = findEmojiMatches(original);
+
+          const exclaimScore = countExclamationRuns(original);
+          const capsScore = Math.min(3, countAllCapsWords(original));
+          const quoteScore = /["“”'’].{0,40}["“”'’]/.test(original) ? 1 : 0; // mild indicator
+          const ellipsisScore = /(\.\.\.|…)/.test(original) ? 1 : 0;
+
+          const hasPositive = kwHits.length > 0;
+          const hasNegative = negHits.length > 0;
+          const hasEmoji = emojiHits.length > 0;
+
+          // Weighted score: focus on interpretable signals
+          let score = 0;
+          score += Math.min(6, kwHits.length) * 10;
+          score += Math.min(4, emojiHits.length) * 12;
+          score += Math.min(6, negHits.length) * 7;
+          score += exclaimScore * 4;
+          score += capsScore * 6;
+          score += quoteScore * 6;
+          score += ellipsisScore * 5;
+
+          // If positivity + negative context together, bump
+          if (hasPositive && hasNegative) score += 14;
+          if (hasPositive && hasEmoji) score += 10;
+          if (hasEmoji && hasNegative) score += 8;
+
+          const confidence = Math.max(0, Math.min(100, Math.round(score)));
+
+          let verdict = "Neutral";
+          let sub = "No strong sarcasm indicators";
+          if (confidence >= 65) {
+            verdict = "Probably Sarcastic";
+            sub = "Multiple irony signals detected";
+          } else if (confidence >= 35) {
+            verdict = "Maybe Sarcastic";
+            sub = "Some sarcasm indicators detected";
+          }
+
+          const reasons = [];
+          if (hasPositive && hasNegative) {
+            reasons.push("Exaggerated positivity in a negative context");
+          } else if (hasPositive) {
+            reasons.push("Overly positive phrasing that can be used ironically");
+          }
+          if (hasEmoji) reasons.push("Ironic emoji usage");
+          if (exclaimScore > 0) reasons.push("Emphasis via repeated exclamation");
+          if (capsScore > 0) reasons.push("Emphasis via ALL CAPS words");
+          if (quoteScore > 0) reasons.push("Quoted phrasing (often used to signal irony)");
+          if (ellipsisScore > 0) reasons.push("Ellipses suggesting skepticism or irony");
+
+          const explanation =
+            reasons.length > 0
+              ? reasons.slice(0, 3).join("; ") + "."
+              : "No clear sarcasm triggers detected by the local rules.";
+
+          const spans = [...kwHits, ...emojiHits, ...negHits];
+          const highlightedHtml = renderHighlighted(original, spans);
+
+          const triggerList = unique([
+            ...kwHits.map((h) => `Keyword: “${h.text}”`),
+            ...emojiHits.map((h) => `Emoji: ${h.text}`),
+            ...negHits.map((h) => `Negative context: “${h.text}”`),
+            ...(exclaimScore ? ["Punctuation emphasis: !!"] : []),
+            ...(capsScore ? ["Tone emphasis: ALL CAPS"] : []),
+            ...(quoteScore ? ["Irony cue: quotes"] : []),
+            ...(ellipsisScore ? ["Irony cue: ellipses"] : []),
+          ]);
+
+          const rewrite = neutralRewrite(original, kwHits);
+
+          return {
+            normalized,
+            verdict,
+            sub,
+            explanation,
+            confidence,
+            highlightedHtml,
+            triggers: triggerList,
+            rewrite,
+            stats: { keywords: kwHits.length, emojis: emojiHits.length, negatives: negHits.length },
+          };
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+          els.toast.textContent = msg;
+          els.toast.classList.add("show");
+          if (toastTimer) window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(() => els.toast.classList.remove("show"), 1800);
+        }
+
+        function setError(msg) {
+          els.error.textContent = msg || "";
+          els.error.classList.toggle("show", Boolean(msg));
+        }
+
+        function setLoading(isLoading) {
+          els.loader.classList.toggle("show", isLoading);
+          els.loader.setAttribute("aria-busy", String(isLoading));
+          els.analyze.disabled = isLoading;
+          els.samples.disabled = isLoading;
+          els.reset.disabled = isLoading;
+        }
+
+        function setVerdictUI(verdict) {
+          els.verdictBadge.classList.remove("good", "warn", "bad");
+          if (verdict === "Neutral") els.verdictBadge.classList.add("good");
+          else if (verdict === "Maybe Sarcastic") els.verdictBadge.classList.add("warn");
+          else els.verdictBadge.classList.add("bad");
+        }
+
+        function showResults(result) {
+          setVerdictUI(result.verdict);
+          els.verdictText.textContent = result.verdict;
+          els.verdictSub.textContent = result.sub;
+          els.explanation.textContent = result.explanation;
+          els.highlighted.innerHTML = result.highlightedHtml;
+          els.neutral.textContent = result.rewrite;
+
+          els.confidenceText.textContent = `${result.confidence}%`;
+          els.confidenceBar.style.width = `${result.confidence}%`;
+
+          els.chips.innerHTML = "";
+          if (result.triggers.length === 0) {
+            const chip = document.createElement("div");
+            chip.className = "chip";
+            chip.textContent = "No triggers detected";
+            els.chips.appendChild(chip);
+          } else {
+            for (const t of result.triggers.slice(0, 10)) {
+              const chip = document.createElement("div");
+              chip.className = "chip";
+              chip.textContent = t;
+              els.chips.appendChild(chip);
+            }
+            if (result.triggers.length > 10) {
+              const chip = document.createElement("div");
+              chip.className = "chip";
+              chip.textContent = `+${result.triggers.length - 10} more`;
+              els.chips.appendChild(chip);
+            }
+          }
+
+          els.meta.textContent = `Signals: ${result.stats.keywords} keyword(s), ${result.stats.emojis} emoji(s), ${result.stats.negatives} negative word(s).`;
+
+          els.resultCard.classList.add("show");
+          els.copy.disabled = false;
+        }
+
+        function hideResults() {
+          els.resultCard.classList.remove("show");
+          els.copy.disabled = true;
+          els.confidenceBar.style.width = "0%";
+          els.confidenceText.textContent = "0%";
+        }
+
+        async function onAnalyze() {
+          setError("");
+          const text = els.input.value;
+          if (!text.trim()) {
+            hideResults();
+            setError("Paste a message first so SarcasmGuard can analyze it.");
+            els.input.focus();
+            return;
+          }
+
+          setLoading(true);
+          hideResults();
+
+          // Simulate a quick analysis delay for a polished feel
+          await new Promise((r) => window.setTimeout(r, 420));
+
+          try {
+            const result = analyze(text);
+            showResults(result);
+          } catch (e) {
+            console.error(e);
+            setError("Something went wrong during analysis. Try a shorter message.");
+          } finally {
+            setLoading(false);
+          }
+        }
+
+        async function onCopy() {
+          const verdict = els.verdictText.textContent;
+          const confidence = els.confidenceText.textContent;
+          const explanation = els.explanation.textContent;
+          const neutral = els.neutral.textContent;
+          const original = normalizeSpaces(els.input.value.trim());
+
+          const payload = [
+            `SarcasmGuard Web`,
+            `Verdict: ${verdict} (${confidence})`,
+            `Explanation: ${explanation}`,
+            "",
+            `Original: ${original}`,
+            `Neutral: ${neutral}`,
+          ].join("\n");
+
+          try {
+            await navigator.clipboard.writeText(payload);
+            showToast("Copied to clipboard.");
+          } catch {
+            // fallback
+            const ta = document.createElement("textarea");
+            ta.value = payload;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast(ok ? "Copied to clipboard." : "Copy failed (browser blocked).");
+          }
+        }
+
+        function onReset() {
+          setError("");
+          els.input.value = "";
+          hideResults();
+          showToast("Cleared.");
+          els.input.focus();
+        }
+
+        function onSamples() {
+          setError("");
+          els.input.value = pickRandomSample();
+          hideResults();
+          showToast("Sample loaded.");
+          els.input.focus();
+        }
+
+        // Events
+        els.analyze.addEventListener("click", onAnalyze);
+        els.copy.addEventListener("click", onCopy);
+        els.reset.addEventListener("click", onReset);
+        els.samples.addEventListener("click", onSamples);
+        els.input.addEventListener("input", () => {
+          if (els.error.classList.contains("show") && els.input.value.trim()) setError("");
+        });
+        document.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") onAnalyze();
+          if (e.key === "Escape") onReset();
+        });
+
+        // Initial state
+        hideResults();
+        setVerdictUI("Neutral");
+      })();
+    </script>
+  </body>
+</html>
